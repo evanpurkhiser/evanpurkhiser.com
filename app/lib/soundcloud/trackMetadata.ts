@@ -4,7 +4,7 @@ import {z} from 'zod';
 
 import type {SoundCloudHistoryTrack} from './types';
 
-const CLEANER_MODEL = 'gpt-5-nano-2025-08-07';
+const CLEANER_MODEL = 'gpt-6.1-terra';
 const REQUEST_TIMEOUT_MILLISECONDS = 15_000;
 
 export type SoundCloudTrackMetadata = Pick<
@@ -63,7 +63,7 @@ export async function cleanSoundCloudTrackMetadata(
     model: CLEANER_MODEL,
     instructions: INSTRUCTIONS,
     input: JSON.stringify({tracks}),
-    reasoning: {effort: 'minimal'},
+    reasoning: {effort: 'none'},
     text: {format: zodTextFormat(cleanedResponseSchema, 'cleaned_soundcloud_tracks')},
   });
   const parsed = response.output_parsed;
