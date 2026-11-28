@@ -52,6 +52,75 @@ const DEFAULT_INITIAL_WIDTH = 800;
 const ACCENT_START = 0.72;
 const REVEAL_BACKGROUND_INSET = 4;
 
+function rasterExtent(datum: TimeRasterDatum, rangeStart: number, rangeEnd: number) {
+  if (!Number.isFinite(datum.value) || datum.value <= 0) {
+    return;
+  }
+
+  const start = toTimestamp(datum.start);
+  if (!Number.isFinite(start) || start >= rangeEnd) {
+    return;
+  }
+
+  if (datum.end === undefined) {
+    return start >= rangeStart ? {start} : undefined;
+  }
+
+  const end = toTimestamp(datum.end);
+  if (!Number.isFinite(end) || end <= start || end <= rangeStart) {
+    return;
+  }
+
+  return {
+    start: Math.max(start, rangeStart),
+    end: Math.min(end, rangeEnd),
+    duration: end - start,
+  };
+}
+
+function createRasterAccumulator(
+  startTimestamp: number,
+  endTimestamp: number,
+  count: number,
+) {
+  const bucketDuration = (endTimestamp - startTimestamp) / count;
+  const values = new Float64Array(count);
+  const bucketIndex = (timestamp: number) =>
+    Math.min(count - 1, Math.floor((timestamp - startTimestamp) / bucketDuration));
+
+  function add(datum: TimeRasterDatum) {
+    const extent = rasterExtent(datum, startTimestamp, endTimestamp);
+    if (!extent) {
+      return;
+    }
+
+    if (extent.end === undefined) {
+      values[bucketIndex(extent.start)] += datum.value;
+      return;
+    }
+
+    const first = Math.max(
+      0,
+      Math.floor((extent.start - startTimestamp) / bucketDuration),
+    );
+    const last = Math.min(
+      count - 1,
+      Math.ceil((extent.end - startTimestamp) / bucketDuration) - 1,
+    );
+    for (let index = first; index <= last; index++) {
+      const bucketStart = startTimestamp + index * bucketDuration;
+      const overlap = Math.max(
+        0,
+        Math.min(extent.end, bucketStart + bucketDuration) -
+          Math.max(extent.start, bucketStart),
+      );
+      values[index] += datum.value * (overlap / extent.duration);
+    }
+  }
+
+  return {values, bucketDuration, add};
+}
+
 export function quantizeTimeRaster(
   data: readonly TimeRasterDatum[],
   start: DateValue,
@@ -67,65 +136,13 @@ export function quantizeTimeRaster(
     return [];
   }
 
-  const bucketDuration = duration / count;
-  const values = new Float64Array(count);
-
+  const {values, bucketDuration, add} = createRasterAccumulator(
+    startTimestamp,
+    endTimestamp,
+    count,
+  );
   for (const datum of data) {
-    if (!Number.isFinite(datum.value) || datum.value <= 0) {
-      continue;
-    }
-
-    const datumStart = toTimestamp(datum.start);
-
-    if (!Number.isFinite(datumStart)) {
-      continue;
-    }
-
-    if (datum.end === undefined) {
-      if (datumStart < startTimestamp || datumStart >= endTimestamp) {
-        continue;
-      }
-
-      const bucketIndex = Math.min(
-        count - 1,
-        Math.floor((datumStart - startTimestamp) / bucketDuration),
-      );
-      values[bucketIndex] += datum.value;
-      continue;
-    }
-
-    const datumEnd = toTimestamp(datum.end);
-
-    if (
-      !Number.isFinite(datumEnd) ||
-      datumEnd <= datumStart ||
-      datumEnd <= startTimestamp ||
-      datumStart >= endTimestamp
-    ) {
-      continue;
-    }
-
-    const visibleStart = Math.max(datumStart, startTimestamp);
-    const visibleEnd = Math.min(datumEnd, endTimestamp);
-    const firstBucket = Math.max(
-      0,
-      Math.floor((visibleStart - startTimestamp) / bucketDuration),
-    );
-    const lastBucket = Math.min(
-      count - 1,
-      Math.ceil((visibleEnd - startTimestamp) / bucketDuration) - 1,
-    );
-
-    for (let bucketIndex = firstBucket; bucketIndex <= lastBucket; bucketIndex++) {
-      const bucketStart = startTimestamp + bucketIndex * bucketDuration;
-      const bucketEnd = bucketStart + bucketDuration;
-      const overlap = Math.max(
-        0,
-        Math.min(visibleEnd, bucketEnd) - Math.max(visibleStart, bucketStart),
-      );
-
-      values[bucketIndex] += datum.value * (overlap / (datumEnd - datumStart));
-    }
+    add(datum);
   }
 
   return Array.from(values, (value, index) => ({
@@ -166,6 +183,54 @@ function getColorIntensities(
   };
 }
 
+function rasterDimensions(
+  width: number,
+  bucketWidth: number,
+  bucketGap: number,
+  maxBuckets: number,
+) {
+  const stripWidth = Math.max(1, Math.floor(bucketWidth));
+  const stripGap = Math.max(0, Math.floor(bucketGap));
+  const stripSlot = stripWidth + stripGap;
+  const bucketCount = Math.min(
+    Math.max(1, Math.floor((width + stripGap) / stripSlot)),
+    Math.max(1, Math.floor(maxBuckets)),
+  );
+
+  return {
+    stripWidth,
+    stripSlot,
+    bucketCount,
+    graphWidth: bucketCount * stripSlot - stripGap,
+  };
+}
+
+function useRasterWidth(maxBuckets: number) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(() =>
+    Math.min(DEFAULT_INITIAL_WIDTH, Math.max(1, Math.floor(maxBuckets))),
+  );
+
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    const updateWidth = () =>
+      setWidth(Math.floor(container.getBoundingClientRect().width));
+    const observer = new ResizeObserver(updateWidth);
+
+    updateWidth();
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return {containerRef, width};
+}
+
 export default function TimeRasterGraph({
   active = false,
   data,
@@ -192,47 +257,25 @@ export default function TimeRasterGraph({
   showRevealMonthTicks = true,
   tickColor = 'var(--color-text-muted)',
 }: TimeRasterGraphProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const {containerRef, width} = useRasterWidth(maxBuckets);
   const maskId = `time-raster-reveal-${useId().replaceAll(':', '')}`;
   const prefersReducedMotion = useReducedMotion();
-  const [width, setWidth] = useState(() =>
-    Math.min(DEFAULT_INITIAL_WIDTH, Math.max(1, Math.floor(maxBuckets))),
+
+  const {stripWidth, stripSlot, bucketCount, graphWidth} = rasterDimensions(
+    width,
+    bucketWidth,
+    bucketGap,
+    maxBuckets,
   );
-
-  useEffect(() => {
-    const container = containerRef.current;
-
-    if (!container) {
-      return;
-    }
-
-    const updateWidth = () =>
-      setWidth(Math.floor(container.getBoundingClientRect().width));
-    const observer = new ResizeObserver(updateWidth);
-
-    updateWidth();
-    observer.observe(container);
-
-    return () => observer.disconnect();
-  }, []);
-
-  const stripWidth = Math.max(1, Math.floor(bucketWidth));
-  const stripGap = Math.max(0, Math.floor(bucketGap));
-  const stripSlot = stripWidth + stripGap;
   const tickHeight = showMonthTicks ? Math.max(0, Math.floor(monthTickHeight)) : 0;
   const tickGap = tickHeight > 0 ? Math.max(0, Math.floor(monthTickGap)) : 0;
   const chartHeight = height + tickGap + tickHeight;
-  const bucketCount = Math.min(
-    Math.max(1, Math.floor((width + stripGap) / stripSlot)),
-    Math.max(1, Math.floor(maxBuckets)),
-  );
   const buckets = useMemo(
     () => quantizeTimeRaster(data, start, end, bucketCount),
     [bucketCount, data, end, start],
   );
   const maximum = Math.max(0, ...buckets.map(bucket => bucket.value));
   const graphClassName = [styles.graph, className].filter(Boolean).join(' ');
-  const graphWidth = bucketCount * stripSlot - stripGap;
   const startTimestamp = toTimestamp(start);
   const duration = toTimestamp(end) - startTimestamp;
   const monthStarts = useMemo(() => getMonthStarts(start, end), [end, start]);

@@ -157,6 +157,26 @@ function isFresh(response: Response, policy: CachePolicy) {
   return Number.isFinite(storedAt) && storedAt + policy.freshTtlMilliseconds > Date.now();
 }
 
+function readMemoryCache<T>(
+  cacheKey: Request,
+  load: () => Promise<T>,
+  policy: CachePolicy,
+) {
+  const entry = memoryCache.get(cacheKey.url);
+  const now = Date.now();
+
+  if (entry && entry.freshUntil > now) {
+    return responseForClient(entry.response.clone(), 'HIT', policy);
+  }
+
+  if (entry && entry.retainedUntil > now) {
+    refreshInBackground(null, cacheKey, load, policy);
+    return responseForClient(entry.response.clone(), 'STALE', policy);
+  }
+
+  memoryCache.delete(cacheKey.url);
+}
+
 export async function cachedJsonResponse<T>(
   request: Request,
   load: () => Promise<T>,
@@ -178,19 +198,10 @@ export async function cachedJsonResponse<T>(
       return responseForClient(cachedResponse, 'STALE', policy);
     }
   } else {
-    const cachedEntry = memoryCache.get(cacheKey.url);
-    const now = Date.now();
-
-    if (cachedEntry && cachedEntry.freshUntil > now) {
-      return responseForClient(cachedEntry.response.clone(), 'HIT', policy);
+    const cachedResponse = readMemoryCache(cacheKey, load, policy);
+    if (cachedResponse) {
+      return cachedResponse;
     }
-
-    if (cachedEntry && cachedEntry.retainedUntil > now) {
-      refreshInBackground(cloudflareCache, cacheKey, load, policy);
-      return responseForClient(cachedEntry.response.clone(), 'STALE', policy);
-    }
-
-    memoryCache.delete(cacheKey.url);
   }
 
   const existingRequest = pendingResponses.get(cacheKey.url);
