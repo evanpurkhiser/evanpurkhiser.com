@@ -23,12 +23,12 @@ const CONTRIBUTIONS_QUERY = `
   }
 `;
 
-type ContributionDay = {
+interface ContributionDay {
   date: string;
   contributionCount: number;
-};
+}
 
-type GitHubResponse = {
+interface GitHubResponse {
   data?: {
     user: {
       contributionsCollection: {
@@ -39,7 +39,7 @@ type GitHubResponse = {
     } | null;
   };
   errors?: Array<{message: string}>;
-};
+}
 
 class GitHubApiError extends Error {}
 class MissingGitHubTokenError extends Error {}

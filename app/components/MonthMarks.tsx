@@ -4,12 +4,12 @@ import {type DateValue, getMonthStarts, toTimestamp} from '../lib/timeRange';
 
 import styles from './MonthMarks.module.css';
 
-type MonthMarksProps = {
+interface MonthMarksProps {
   start: DateValue;
   end: DateValue;
   className?: string;
   loading?: boolean;
-};
+}
 
 const monthFormatter = new Intl.DateTimeFormat('en', {
   month: 'short',

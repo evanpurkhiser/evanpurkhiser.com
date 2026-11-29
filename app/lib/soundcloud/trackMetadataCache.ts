@@ -3,10 +3,10 @@ import type {
   SoundCloudTrackMetadata,
 } from './trackMetadata';
 
-export type SoundCloudTrackMetadataCache = {
+export interface SoundCloudTrackMetadataCache {
   read(track: SoundCloudTrackMetadata): Promise<CleanedSoundCloudTrackMetadata | null>;
   write(
     rawTrack: SoundCloudTrackMetadata,
     cleaned: CleanedSoundCloudTrackMetadata,
   ): Promise<void>;
-};
+}

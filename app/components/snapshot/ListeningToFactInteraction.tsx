@@ -38,10 +38,10 @@ const historyItemVariants: Variants = {
   visible: {opacity: 1, y: 0, transition: {duration: 0.16}},
 };
 
-type ListeningToFactInteractionProps = {
+interface ListeningToFactInteractionProps {
   historyTracks: Array<{content: ReactNode; id: string}>;
   primaryTrack: ReactNode;
-};
+}
 type HistoryState = 'entering' | 'exiting' | 'visible';
 
 export default function ListeningToFactInteraction({

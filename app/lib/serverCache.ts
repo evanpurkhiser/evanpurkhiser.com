@@ -6,27 +6,27 @@ const CACHE_STORED_AT_HEADER = 'X-Cache-Stored-At';
 
 type CacheStatus = 'HIT' | 'MISS' | 'STALE';
 
-type CacheOptions = {
+interface CacheOptions {
   freshTtlSeconds?: number;
   staleTtlSeconds?: number;
-};
+}
 
-type CachePolicy = {
+interface CachePolicy {
   freshTtlMilliseconds: number;
   publicCacheControl: string;
   retentionTtlMilliseconds: number;
   storageCacheControl: string;
-};
+}
 
 type DefaultCacheStorage = CacheStorage & {
   default: Cache;
 };
 
-type MemoryCacheEntry = {
+interface MemoryCacheEntry {
   freshUntil: number;
   retainedUntil: number;
   response: Response;
-};
+}
 
 const memoryCache = new Map<string, MemoryCacheEntry>();
 const pendingResponses = new Map<string, Promise<Response>>();

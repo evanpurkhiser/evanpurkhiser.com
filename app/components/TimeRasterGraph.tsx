@@ -8,19 +8,19 @@ import {type DateValue, getMonthStarts, toTimestamp} from '../lib/timeRange';
 
 import styles from './TimeRasterGraph.module.css';
 
-export type TimeRasterDatum = {
+export interface TimeRasterDatum {
   start: DateValue;
   end?: DateValue;
   value: number;
-};
+}
 
-export type TimeRasterBucket = {
+export interface TimeRasterBucket {
   start: Date;
   end: Date;
   value: number;
-};
+}
 
-type TimeRasterGraphProps = {
+interface TimeRasterGraphProps {
   active?: boolean;
   data: readonly TimeRasterDatum[];
   start: DateValue;
@@ -45,7 +45,7 @@ type TimeRasterGraphProps = {
   showMonthTicks?: boolean;
   showRevealMonthTicks?: boolean;
   tickColor?: string;
-};
+}
 
 const DEFAULT_MAX_BUCKETS = 2016;
 const DEFAULT_INITIAL_WIDTH = 800;
