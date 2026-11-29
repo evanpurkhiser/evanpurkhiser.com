@@ -1,7 +1,7 @@
-export type DailyActivity = {
+export interface DailyActivity {
   date: string;
   count: number;
-};
+}
 
 export function isDailyActivity(value: unknown): value is DailyActivity[] {
   return (

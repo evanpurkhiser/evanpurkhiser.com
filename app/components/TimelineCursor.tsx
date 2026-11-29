@@ -14,26 +14,26 @@ import {useMotionValue} from 'framer-motion';
 
 import styles from './TimelineCursor.module.css';
 
-type TimelineCursorOptions = {
+interface TimelineCursorOptions {
   enabled?: boolean;
   focusWidth?: number;
-};
+}
 
-type TimelineCursorProps = {
+interface TimelineCursorProps {
   active: boolean;
   className?: string;
   dottedColor?: string;
   solidColor?: string;
-};
+}
 
-type CursorContainerProps<E extends HTMLElement> = {
+interface CursorContainerProps<E extends HTMLElement> {
   'data-timeline-cursor-active': true | undefined;
   onPointerCancel: () => void;
   onPointerEnter: (event: ReactPointerEvent<E>) => void;
   onPointerLeave: () => void;
   onPointerMove: (event: ReactPointerEvent<E>) => void;
   ref: RefObject<E | null>;
-};
+}
 
 function useTimelineCursor<E extends HTMLElement>({
   enabled = true,

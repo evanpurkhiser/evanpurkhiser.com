@@ -3,10 +3,10 @@ import {cachedJsonResponse} from '../../lib/serverCache';
 const ATUIN_API_URL =
   'https://apis.evanpurkhiser.com/atuin-abacus/agent-history?period=1y&rollup=1d';
 
-type AgentActivity = {
+interface AgentActivity {
   date: string;
   prompts: number;
-};
+}
 
 async function fetchAgentActivity() {
   const response = await fetch(ATUIN_API_URL, {

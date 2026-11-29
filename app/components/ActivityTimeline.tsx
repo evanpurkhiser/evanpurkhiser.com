@@ -33,7 +33,7 @@ const palettes = {
   monochrome: {darkColor: '#a0a0a0', color: '#000000'},
 } as const;
 
-type ActivityGraphProps = {
+interface ActivityGraphProps {
   active: boolean;
   cursorWidth: MotionValue<number>;
   cursorX: MotionValue<number>;
@@ -49,7 +49,7 @@ type ActivityGraphProps = {
   revealColor?: string;
   revealDarkColor?: string;
   showRevealMonthTicks?: boolean;
-};
+}
 
 type ActivitySource = ReturnType<typeof useActivity>;
 

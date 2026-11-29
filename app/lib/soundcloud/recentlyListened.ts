@@ -41,11 +41,11 @@ const historyResponseSchema = z.object({
 
 type SoundCloudHistoryEntry = z.infer<typeof historyResponseSchema>['collection'][number];
 
-type RecentlyListenedOptions = {
+interface RecentlyListenedOptions {
   accessToken: string;
   metadataCache: SoundCloudTrackMetadataCache;
   openAiApiKey: string;
-};
+}
 
 function getArtist(track: SoundCloudHistoryEntry['track']) {
   return (

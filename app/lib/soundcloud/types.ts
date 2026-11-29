@@ -1,4 +1,4 @@
-export type SoundCloudHistoryTrack = {
+export interface SoundCloudHistoryTrack {
   id: string;
   played_at: number;
   permalink_url: string;
@@ -6,6 +6,6 @@ export type SoundCloudHistoryTrack = {
   genre: string | null;
   artist: string;
   title: string;
-};
+}
 
 export type RecentlyListenedTrack = Omit<SoundCloudHistoryTrack, 'id'>;

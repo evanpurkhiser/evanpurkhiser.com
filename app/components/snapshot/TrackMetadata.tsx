@@ -7,10 +7,10 @@ import useIsOverflowing from '../../hooks/useIsOverflowing';
 import styles from './ListeningToFact.module.css';
 import {SnapshotFactContent} from './SnapshotFact';
 
-type TrackMetadataProps = {
+interface TrackMetadataProps {
   artist: string;
   title: string;
-};
+}
 
 export default function TrackMetadata({artist, title}: TrackMetadataProps) {
   const ref = useRef<HTMLSpanElement>(null);

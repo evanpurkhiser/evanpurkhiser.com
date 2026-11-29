@@ -62,7 +62,7 @@ export default function Mark({
   );
 }
 
-type FramedMarkOptions = {
+interface FramedMarkOptions {
   size: number;
   padding?: number;
   radius?: number;
@@ -70,7 +70,7 @@ type FramedMarkOptions = {
   curve?: number;
   stroke?: string;
   strokeWidth?: number;
-};
+}
 
 type FramedMarkProps = Omit<
   SVGProps<SVGSVGElement>,
