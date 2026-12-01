@@ -172,8 +172,8 @@ function getIntensity(
 function getColorIntensities(
   value: number,
   maximum: number,
-  scale: 'linear' | 'log',
-  exponent: number,
+  scale: TimeRasterGraphProps['scale'] = 'log',
+  exponent = 1,
 ) {
   const intensity = getIntensity(value, maximum, scale, exponent);
 
@@ -185,9 +185,23 @@ function getColorIntensities(
 
 function rasterDimensions(
   width: number,
-  bucketWidth: number,
-  bucketGap: number,
   maxBuckets: number,
+  {
+    bucketWidth = 2,
+    bucketGap = 1,
+    height = 16,
+    monthTickGap = 2,
+    monthTickHeight = 6,
+    showMonthTicks = true,
+  }: Pick<
+    TimeRasterGraphProps,
+    | 'bucketWidth'
+    | 'bucketGap'
+    | 'height'
+    | 'monthTickGap'
+    | 'monthTickHeight'
+    | 'showMonthTicks'
+  >,
 ) {
   const stripWidth = Math.max(1, Math.floor(bucketWidth));
   const stripGap = Math.max(0, Math.floor(bucketGap));
@@ -196,13 +210,60 @@ function rasterDimensions(
     Math.max(1, Math.floor((width + stripGap) / stripSlot)),
     Math.max(1, Math.floor(maxBuckets)),
   );
+  const tickHeight = showMonthTicks ? Math.max(0, Math.floor(monthTickHeight)) : 0;
+  const tickGap = tickHeight > 0 ? Math.max(0, Math.floor(monthTickGap)) : 0;
 
   return {
     stripWidth,
     stripSlot,
     bucketCount,
     graphWidth: bucketCount * stripSlot - stripGap,
+    height,
+    tickHeight,
+    tickGap,
+    chartHeight: height + tickGap + tickHeight,
   };
+}
+
+function rasterLayerStyles({
+  color = 'var(--color-orange)',
+  darkColor = 'color-mix(in oklch, var(--color-canvas), var(--color-orange) 45%)',
+  emptyColor = 'transparent',
+  revealColor,
+  revealDarkColor,
+  revealWidth = 100,
+  tickColor = 'var(--color-text-muted)',
+}: Pick<
+  TimeRasterGraphProps,
+  | 'color'
+  | 'darkColor'
+  | 'emptyColor'
+  | 'revealColor'
+  | 'revealDarkColor'
+  | 'revealWidth'
+  | 'tickColor'
+>) {
+  const shared = {
+    '--time-raster-empty': emptyColor,
+    '--time-raster-tick': tickColor,
+  };
+  const baseStyle = {
+    ...shared,
+    '--time-raster-color': color,
+    '--time-raster-dark': darkColor,
+  } as CSSProperties;
+  const width = Math.max(1, revealWidth);
+  const revealStyle = revealColor
+    ? ({
+        ...shared,
+        '--time-raster-color': revealColor,
+        '--time-raster-dark': revealDarkColor ?? revealColor,
+        '--time-raster-reveal-width': `${width}px`,
+        '--time-raster-reveal-half-width': `${width / 2}px`,
+      } as CSSProperties)
+    : undefined;
+
+  return {emptyColor, baseStyle, revealStyle};
 }
 
 function useRasterWidth(maxBuckets: number) {
@@ -231,45 +292,35 @@ function useRasterWidth(maxBuckets: number) {
   return {containerRef, width};
 }
 
-export default function TimeRasterGraph({
-  active = false,
-  data,
-  start,
-  end,
-  'aria-label': ariaLabel,
-  bucketGap = 1,
-  bucketWidth = 2,
-  className,
-  color = 'var(--color-orange)',
-  darkColor = 'color-mix(in oklch, var(--color-canvas), var(--color-orange) 45%)',
-  emptyColor = 'transparent',
-  height = 16,
-  intensityExponent = 1,
-  loading = false,
-  maxBuckets = DEFAULT_MAX_BUCKETS,
-  monthTickGap = 2,
-  monthTickHeight = 6,
-  revealColor,
-  revealDarkColor,
-  revealWidth = 100,
-  scale = 'log',
-  showMonthTicks = true,
-  showRevealMonthTicks = true,
-  tickColor = 'var(--color-text-muted)',
-}: TimeRasterGraphProps) {
+export default function TimeRasterGraph(props: TimeRasterGraphProps) {
+  const {
+    active = false,
+    data,
+    start,
+    end,
+    'aria-label': ariaLabel,
+    className,
+    intensityExponent,
+    loading = false,
+    maxBuckets = DEFAULT_MAX_BUCKETS,
+    scale,
+    showRevealMonthTicks = true,
+  } = props;
   const {containerRef, width} = useRasterWidth(maxBuckets);
   const maskId = `time-raster-reveal-${useId().replaceAll(':', '')}`;
   const prefersReducedMotion = useReducedMotion();
 
-  const {stripWidth, stripSlot, bucketCount, graphWidth} = rasterDimensions(
-    width,
-    bucketWidth,
-    bucketGap,
-    maxBuckets,
-  );
-  const tickHeight = showMonthTicks ? Math.max(0, Math.floor(monthTickHeight)) : 0;
-  const tickGap = tickHeight > 0 ? Math.max(0, Math.floor(monthTickGap)) : 0;
-  const chartHeight = height + tickGap + tickHeight;
+  const {
+    stripWidth,
+    stripSlot,
+    bucketCount,
+    graphWidth,
+    height,
+    tickHeight,
+    tickGap,
+    chartHeight,
+  } = rasterDimensions(width, maxBuckets, props);
+  const {emptyColor, baseStyle, revealStyle} = rasterLayerStyles(props);
   const buckets = useMemo(
     () => quantizeTimeRaster(data, start, end, bucketCount),
     [bucketCount, data, end, start],
@@ -279,7 +330,6 @@ export default function TimeRasterGraph({
   const startTimestamp = toTimestamp(start);
   const duration = toTimestamp(end) - startTimestamp;
   const monthStarts = useMemo(() => getMonthStarts(start, end), [end, start]);
-  const colorRevealWidth = Math.max(1, revealWidth);
 
   const renderBuckets = () =>
     buckets.map((bucket, index) => {
@@ -345,14 +395,7 @@ export default function TimeRasterGraph({
           <>
             <svg
               className={`${graphClassName} ${styles.baseLayer}`}
-              style={
-                {
-                  '--time-raster-color': color,
-                  '--time-raster-dark': darkColor,
-                  '--time-raster-empty': emptyColor,
-                  '--time-raster-tick': tickColor,
-                } as CSSProperties
-              }
+              style={baseStyle}
               height={chartHeight}
               viewBox={`0 0 ${graphWidth} ${chartHeight}`}
               preserveAspectRatio="none"
@@ -363,19 +406,10 @@ export default function TimeRasterGraph({
               {renderBuckets()}
               {renderMonthTicks()}
             </svg>
-            {revealColor && (
+            {revealStyle && (
               <svg
                 className={`${graphClassName} ${styles.colorLayer}`}
-                style={
-                  {
-                    '--time-raster-color': revealColor,
-                    '--time-raster-dark': revealDarkColor ?? revealColor,
-                    '--time-raster-empty': emptyColor,
-                    '--time-raster-tick': tickColor,
-                    '--time-raster-reveal-width': `${colorRevealWidth}px`,
-                    '--time-raster-reveal-half-width': `${colorRevealWidth / 2}px`,
-                  } as CSSProperties
-                }
+                style={revealStyle}
                 height={chartHeight}
                 viewBox={`0 0 ${graphWidth} ${chartHeight}`}
                 preserveAspectRatio="none"
