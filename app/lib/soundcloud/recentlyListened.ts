@@ -21,22 +21,22 @@ const optionalString = z
   .string()
   .nullish()
   .transform(value => value || null);
+const historyEntrySchema = z.object({
+  played_at: z.number(),
+  track: z.object({
+    id: z.number().int(),
+    permalink_url: z.string().min(1),
+    artwork_url: optionalString,
+    genre: optionalString,
+    title: z.string().min(1),
+    publisher_metadata: z.object({artist: optionalString}).nullish(),
+    metadata_artist: optionalString,
+    user: z.object({username: optionalString}).nullish(),
+  }),
+});
+
 const historyResponseSchema = z.object({
-  collection: z.array(
-    z.object({
-      played_at: z.number(),
-      track: z.object({
-        id: z.number().int(),
-        permalink_url: z.string().min(1),
-        artwork_url: optionalString,
-        genre: optionalString,
-        title: z.string().min(1),
-        publisher_metadata: z.object({artist: optionalString}).nullish(),
-        metadata_artist: optionalString,
-        user: z.object({username: optionalString}).nullish(),
-      }),
-    }),
-  ),
+  collection: z.array(historyEntrySchema),
 });
 
 type SoundCloudHistoryEntry = z.infer<typeof historyResponseSchema>['collection'][number];
@@ -115,17 +115,17 @@ async function readCachedMetadata(
   cache: SoundCloudTrackMetadataCache,
   tracks: SoundCloudHistoryTrack[],
 ) {
-  const entries = await Promise.all(
-    tracks.map(async track => {
-      try {
-        return [track.id, await cache.read(track)] as const;
-      } catch (error) {
-        console.error('Failed to read cleaned SoundCloud metadata from cache', error);
+  const cacheReads = tracks.map(async track => {
+    try {
+      return [track.id, await cache.read(track)] as const;
+    } catch (error) {
+      console.error('Failed to read cleaned SoundCloud metadata from cache', error);
 
-        return [track.id, null] as const;
-      }
-    }),
-  );
+      return [track.id, null] as const;
+    }
+  });
+
+  const entries = await Promise.all(cacheReads);
 
   return new Map(
     entries.filter(
@@ -140,21 +140,21 @@ async function cacheGeneratedMetadata(
   tracks: SoundCloudHistoryTrack[],
   generated: Map<string, CleanedSoundCloudTrackMetadata>,
 ) {
-  await Promise.all(
-    tracks.map(async track => {
-      const cleaned = generated.get(track.id);
+  const cacheWrites = tracks.map(async track => {
+    const cleaned = generated.get(track.id);
 
-      if (!cleaned) {
-        return;
-      }
+    if (!cleaned) {
+      return;
+    }
 
-      try {
-        await cache.write(track, cleaned);
-      } catch (error) {
-        console.error('Failed to cache cleaned SoundCloud metadata', error);
-      }
-    }),
-  );
+    try {
+      await cache.write(track, cleaned);
+    } catch (error) {
+      console.error('Failed to cache cleaned SoundCloud metadata', error);
+    }
+  });
+
+  await Promise.all(cacheWrites);
 }
 
 async function generateMissingMetadata(
