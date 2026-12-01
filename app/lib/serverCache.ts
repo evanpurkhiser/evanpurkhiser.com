@@ -47,8 +47,9 @@ function createCachePolicy(options: CacheOptions): CachePolicy {
 }
 
 function getDefaultCache() {
-  const cacheStorage = (globalThis as typeof globalThis & {caches?: DefaultCacheStorage})
-    .caches;
+  const {caches: cacheStorage} = globalThis as typeof globalThis & {
+    caches?: DefaultCacheStorage;
+  };
 
   return cacheStorage?.default;
 }
