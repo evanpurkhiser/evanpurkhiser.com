@@ -53,7 +53,7 @@ async function getGitHubToken() {
 
   try {
     const {env} = await getCloudflareContext({async: true});
-    const token = (env as CloudflareEnv & {GITHUB_TOKEN?: string}).GITHUB_TOKEN;
+    const {GITHUB_TOKEN: token} = env as CloudflareEnv & {GITHUB_TOKEN?: string};
     return token?.trim() ?? null;
   } catch {
     return null;
