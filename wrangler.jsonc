@@ -16,6 +16,16 @@
   "observability": {
     "enabled": true,
   },
+  "secrets": {
+    "required": [
+      "GITHUB_TOKEN",
+      "OPENAI_API_KEY",
+      "SC_OAUTH_CLIENT_ID",
+      "SC_OAUTH_CLIENT_SECRET",
+      "SC_OAUTH_REDIRECT_URI",
+      "SC_OAUTH_REFRESH_TOKEN",
+    ],
+  },
   "durable_objects": {
     "bindings": [
       {
