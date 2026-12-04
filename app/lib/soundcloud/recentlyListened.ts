@@ -55,7 +55,6 @@ function normalizeTrack(
 
   return {
     id: track.urn.slice('soundcloud:tracks:'.length),
-    played_at: null,
     permalink_url: track.permalink_url,
     artwork_url: track.artwork_url ?? null,
     genre: track.genre ?? null,

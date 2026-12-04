@@ -1,6 +1,5 @@
 export interface SoundCloudHistoryTrack {
   id: string;
-  played_at: number | null;
   permalink_url: string;
   artwork_url: string | null;
   genre: string | null;

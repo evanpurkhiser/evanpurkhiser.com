@@ -8,7 +8,6 @@ import styles from './ListeningToFact.module.css';
 import SnapshotFact from './SnapshotFact';
 
 const HOVER_DELAY_SECONDS = 0.25;
-export const HISTORY_EXIT_STAGGER_SECONDS = 0.04;
 const MotionSnapshotFact = motion.create(SnapshotFact);
 const historyVariants: Variants = {
   entering: {height: 0},
@@ -17,7 +16,7 @@ const historyVariants: Variants = {
     transition: {
       duration: 0.18,
       ease: 'easeInOut',
-      staggerChildren: HISTORY_EXIT_STAGGER_SECONDS,
+      staggerChildren: 0.04,
       staggerDirection: -1,
     },
   },

@@ -5,7 +5,6 @@ import type {RecentlyListenedTrack} from './types';
 const SNAPSHOT_KEY = 'soundcloud-recently-listened:v1';
 
 const recentlyListenedTrackSchema = z.object({
-  played_at: z.number().nullable(),
   permalink_url: z.string().min(1),
   artwork_url: z.string().min(1).nullable(),
   genre: z.string().min(1).nullable(),

@@ -1,14 +1,11 @@
 .value {
-  grid-template-columns:
-    var(--snapshot-fact-size) minmax(0, 1fr)
-    max-content;
+  grid-template-columns: var(--snapshot-fact-size) minmax(0, 1fr);
   inline-size: fit-content;
   max-inline-size: 100%;
   justify-self: start;
   column-gap: var(--snapshot-column-gap);
 }
 
-.trackRow,
 .trackLink,
 .history,
 .historyItem {
@@ -17,14 +14,9 @@
   grid-template-columns: subgrid;
 }
 
-.trackRow {
+.trackLink {
   min-inline-size: 0;
   align-items: center;
-}
-
-.trackLink {
-  grid-column: 1 / 3;
-  min-inline-size: 0;
   color: inherit;
   text-decoration: none;
 }
@@ -54,8 +46,7 @@
     linear-gradient(140deg, var(--color-orange), #ff9d5c);
 }
 
-.artist,
-.listenedAt {
+.artist {
   color: var(--color-text-muted);
 }
 
@@ -66,14 +57,6 @@
 
 .artistHidden {
   visibility: hidden;
-}
-
-.listenedAt {
-  grid-column: 3;
-  min-inline-size: 8em;
-  font-variant-numeric: tabular-nums;
-  text-align: start;
-  white-space: nowrap;
 }
 
 .history {
