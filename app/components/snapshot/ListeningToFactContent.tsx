@@ -106,7 +106,7 @@ function TrackRow({
           title={`Seen ${formatObservedAt(track.observedAt)}`}
           variants={primaryTimestampVariants}
         >
-          seen {formatRelativeTime(track.observedAt, now)}
+          {formatRelativeTime(track.observedAt, now)}
         </motion.time>
       ) : (
         <time
@@ -114,7 +114,7 @@ function TrackRow({
           dateTime={observedAt.toString()}
           title={`Seen ${formatObservedAt(track.observedAt)}`}
         >
-          seen {formatRelativeTime(track.observedAt, now)}
+          {formatRelativeTime(track.observedAt, now)}
         </time>
       )}
     </div>
