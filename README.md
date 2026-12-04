@@ -31,4 +31,5 @@ node --env-file=.dev.vars scripts/authorize-soundcloud.mjs http://127.0.0.1:8910
 The Worker renews its OAuth token at 00:00 UTC
 and updates the public listening snapshot.
 Each renewal saves the new single-use refresh token for the next run.
+The site serves its saved listening snapshot until the first successful refresh.
 Repeat the authorization helper if SoundCloud revokes the refresh token.

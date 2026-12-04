@@ -7,22 +7,20 @@ import {
 import type {SoundCloudTrackMetadataCache} from './trackMetadataCache';
 import type {SoundCloudHistoryTrack} from './types';
 
-const WEB_HISTORY_URL = 'https://api-v2.soundcloud.com/me/play-history/tracks';
-const OAUTH_HISTORY_URL = 'https://api.soundcloud.com/me/recently-played/tracks';
-const WEB_CLIENT_ID = 'pJ6Fj6roW2KRzWAOwGj6kkQ8VRBJjyBD';
+const HISTORY_URL = 'https://api.soundcloud.com/me/recently-played/tracks';
 const TRACK_LIMIT = 5;
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
 class InvalidSoundCloudResponseError extends Error {}
 class SoundCloudApiError extends Error {}
 
-export class SoundCloudAuthenticationError extends Error {}
-
 const optionalString = z
   .string()
   .nullish()
   .transform(value => value || null);
-const trackSchema = z.object({
+const publicTrackSchema = z.object({
+  urn: z.string().regex(/^soundcloud:tracks:[0-9]+$/),
+  sharing: z.literal('public'),
   permalink_url: z.string().min(1),
   artwork_url: optionalString,
   genre: optionalString,
@@ -31,38 +29,22 @@ const trackSchema = z.object({
   metadata_artist: optionalString,
   user: z.object({username: optionalString}).nullish(),
 });
-const publicTrackSchema = trackSchema.extend({
-  urn: z.string().regex(/^soundcloud:tracks:[0-9]+$/),
-  sharing: z.literal('public'),
-});
-const oauthTrackSchema = z.discriminatedUnion('sharing', [
+const historyTrackSchema = z.discriminatedUnion('sharing', [
   publicTrackSchema,
   z.object({sharing: z.literal('private')}),
 ]);
-const webHistoryResponseSchema = z.object({
-  collection: z.array(
-    z.object({played_at: z.number(), track: trackSchema.extend({id: z.number().int()})}),
-  ),
+const historyResponseSchema = z.object({
+  collection: z.array(historyTrackSchema),
 });
-const oauthHistoryResponseSchema = z.object({
-  collection: z.array(oauthTrackSchema),
-});
-
-export interface SoundCloudCredentials {
-  kind: 'oauth' | 'web';
-  accessToken: string;
-}
 
 interface RecentlyListenedOptions {
-  credentials: SoundCloudCredentials;
+  accessToken: string;
   metadataCache: SoundCloudTrackMetadataCache;
   openAiApiKey: string;
 }
 
 function normalizeTrack(
-  track: z.infer<typeof trackSchema>,
-  id: string,
-  playedAt: number | null,
+  track: z.infer<typeof publicTrackSchema>,
 ): SoundCloudHistoryTrack {
   const artist =
     track.publisher_metadata?.artist ?? track.metadata_artist ?? track.user?.username;
@@ -72,8 +54,8 @@ function normalizeTrack(
   }
 
   return {
-    id,
-    played_at: playedAt,
+    id: track.urn.slice('soundcloud:tracks:'.length),
+    played_at: null,
     permalink_url: track.permalink_url,
     artwork_url: track.artwork_url ?? null,
     genre: track.genre ?? null,
@@ -82,8 +64,21 @@ function normalizeTrack(
   };
 }
 
-function parseHistory<T>(schema: z.ZodType<T>, value: unknown): T {
-  const parsed = schema.safeParse(value);
+async function fetchRecentlyListened(accessToken: string) {
+  const response = await fetch(HISTORY_URL, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `OAuth ${accessToken}`,
+    },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+  });
+
+  if (!response.ok) {
+    throw new SoundCloudApiError(`SoundCloud returned ${response.status}`);
+  }
+
+  const parsed = historyResponseSchema.safeParse(await response.json());
 
   if (!parsed.success) {
     throw new InvalidSoundCloudResponseError('Invalid SoundCloud history response', {
@@ -91,48 +86,10 @@ function parseHistory<T>(schema: z.ZodType<T>, value: unknown): T {
     });
   }
 
-  return parsed.data;
-}
-
-async function fetchRecentlyListened({kind, accessToken}: SoundCloudCredentials) {
-  const url = new URL(kind === 'oauth' ? OAUTH_HISTORY_URL : WEB_HISTORY_URL);
-
-  if (kind === 'web') {
-    url.searchParams.set('app_locale', 'en');
-    url.searchParams.set('client_id', WEB_CLIENT_ID);
-    url.searchParams.set('limit', TRACK_LIMIT.toString());
-  }
-
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-      Authorization: `OAuth ${accessToken}`,
-    },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
-  });
-
-  if (response.status === 401 || response.status === 403) {
-    throw new SoundCloudAuthenticationError();
-  }
-
-  if (!response.ok) {
-    throw new SoundCloudApiError(`SoundCloud returned ${response.status}`);
-  }
-
-  const payload: unknown = await response.json();
-
-  if (kind === 'oauth') {
-    return parseHistory(oauthHistoryResponseSchema, payload)
-      .collection.filter(track => track.sharing === 'public')
-      .slice(0, TRACK_LIMIT)
-      .map(track =>
-        normalizeTrack(track, track.urn.slice('soundcloud:tracks:'.length), null),
-      );
-  }
-
-  return parseHistory(webHistoryResponseSchema, payload)
-    .collection.slice(0, TRACK_LIMIT)
-    .map(({track, played_at}) => normalizeTrack(track, track.id.toString(), played_at));
+  return parsed.data.collection
+    .filter(track => track.sharing === 'public')
+    .slice(0, TRACK_LIMIT)
+    .map(normalizeTrack);
 }
 
 async function readCachedMetadata(
@@ -220,11 +177,11 @@ async function cleanRecentlyListened(
 }
 
 export async function getSoundCloudRecentlyListened({
-  credentials,
+  accessToken,
   metadataCache,
   openAiApiKey,
 }: RecentlyListenedOptions) {
-  const tracks = await fetchRecentlyListened(credentials);
+  const tracks = await fetchRecentlyListened(accessToken);
 
   return cleanRecentlyListened(openAiApiKey, metadataCache, tracks);
 }

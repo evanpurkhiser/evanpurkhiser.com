@@ -28,6 +28,6 @@
     {"tag": "soundcloud-oauth-v1", "new_sqlite_classes": ["SoundCloudOAuth"]},
   ],
   "triggers": {
-    "crons": ["*/10 * * * *", "0 0 * * *"],
+    "crons": ["0 0 * * *"],
   },
 }
