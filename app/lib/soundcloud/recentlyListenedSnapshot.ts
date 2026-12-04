@@ -10,7 +10,7 @@ const recentlyListenedTrackSchema = z.object({
   genre: z.string().min(1).nullable(),
   artist: z.string().min(1),
   title: z.string().min(1),
-  observedAt: z.number().optional(),
+  observedAt: z.number(),
 });
 const snapshotSchema = z.object({
   tracks: z.array(recentlyListenedTrackSchema),
@@ -22,13 +22,7 @@ export async function readRecentlyListenedSnapshot(
 ): Promise<RecentlyListenedTrack[]> {
   const snapshot = snapshotSchema.safeParse(await kv.get(SNAPSHOT_KEY, 'json'));
 
-  if (!snapshot.success) {
-    return [];
-  }
-
-  const {tracks, updatedAt} = snapshot.data;
-
-  return tracks.map(track => ({...track, observedAt: track.observedAt ?? updatedAt}));
+  return snapshot.success ? snapshot.data.tracks : [];
 }
 
 export async function writeRecentlyListenedSnapshot(
