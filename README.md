@@ -38,5 +38,6 @@ Later deploys inherit the Worker’s configured secrets.
 The Worker updates the public listening snapshot every five minutes
 and renews its OAuth token near expiration.
 Each renewal saves the new single-use refresh token for the next run.
+The card shows when each track first appeared in the snapshot.
 The site serves its saved listening snapshot until the first successful refresh.
 Repeat the authorization helper if SoundCloud revokes the refresh token.

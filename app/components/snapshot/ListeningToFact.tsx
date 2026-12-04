@@ -12,6 +12,7 @@ export default async function ListeningToFact() {
   await connection();
 
   const queryClient = getQueryClient();
+  const initialTime = Date.now();
 
   try {
     await queryClient.fetchQuery({
@@ -25,7 +26,7 @@ export default async function ListeningToFact() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ListeningToFactContent />
+      <ListeningToFactContent initialTime={initialTime} />
     </HydrationBoundary>
   );
 }

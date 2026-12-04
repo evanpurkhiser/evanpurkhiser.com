@@ -1,5 +1,5 @@
 .value {
-  grid-template-columns: var(--snapshot-fact-size) minmax(0, 1fr);
+  grid-template-columns: var(--snapshot-fact-size) minmax(0, 1fr) max-content;
   inline-size: fit-content;
   max-inline-size: 100%;
   justify-self: start;
@@ -48,6 +48,12 @@
 
 .artist {
   color: var(--color-text-muted);
+}
+
+.observedAt {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .metadata {
