@@ -88,7 +88,27 @@ function TrackRow({
   now: number;
   track: RecentlyListenedTrack;
 }) {
-  const playedAt = Temporal.Instant.fromEpochMilliseconds(track.played_at);
+  const playedAt = track.played_at;
+  const timestamp =
+    playedAt === null ? null : isPrimary ? (
+      <motion.time
+        className={styles.listenedAt}
+        custom={timestampExitDelay}
+        dateTime={Temporal.Instant.fromEpochMilliseconds(playedAt).toString()}
+        title={formatPlayedAt(playedAt)}
+        variants={primaryTimestampVariants}
+      >
+        {formatRelativeTime(playedAt, now)}
+      </motion.time>
+    ) : (
+      <time
+        className={styles.listenedAt}
+        dateTime={Temporal.Instant.fromEpochMilliseconds(playedAt).toString()}
+        title={formatPlayedAt(playedAt)}
+      >
+        {formatRelativeTime(playedAt, now)}
+      </time>
+    );
 
   return (
     <div className={styles.trackRow}>
@@ -98,25 +118,7 @@ function TrackRow({
         </SnapshotFactIcon>
         <TrackMetadata artist={track.artist} title={track.title} />
       </a>
-      {isPrimary ? (
-        <motion.time
-          className={styles.listenedAt}
-          custom={timestampExitDelay}
-          dateTime={playedAt.toString()}
-          title={formatPlayedAt(track.played_at)}
-          variants={primaryTimestampVariants}
-        >
-          {formatRelativeTime(track.played_at, now)}
-        </motion.time>
-      ) : (
-        <time
-          className={styles.listenedAt}
-          dateTime={playedAt.toString()}
-          title={formatPlayedAt(track.played_at)}
-        >
-          {formatRelativeTime(track.played_at, now)}
-        </time>
-      )}
+      {timestamp}
     </div>
   );
 }

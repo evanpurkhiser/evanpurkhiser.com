@@ -1,5 +1,8 @@
 import {createCloudflareTrackMetadataCache} from './cloudflareTrackMetadataCache';
-import {getSoundCloudRecentlyListened} from './recentlyListened';
+import {
+  getSoundCloudRecentlyListened,
+  type SoundCloudCredentials,
+} from './recentlyListened';
 import {
   readRecentlyListenedSnapshot,
   writeRecentlyListenedSnapshot,
@@ -7,15 +10,23 @@ import {
 
 export class MissingSoundCloudTokenError extends Error {}
 
-export async function refreshRecentlyListened(env: CloudflareEnv) {
-  const accessToken = env.SC_WEB_ACCESS_TOKEN.trim();
+export function usesSoundCloudOAuth(env: CloudflareEnv) {
+  return Boolean(env.SC_OAUTH_REFRESH_TOKEN?.trim());
+}
 
-  if (!accessToken) {
+export async function refreshRecentlyListened(
+  env: CloudflareEnv,
+  credentials: SoundCloudCredentials = {
+    kind: 'web',
+    accessToken: env.SC_WEB_ACCESS_TOKEN?.trim() ?? '',
+  },
+) {
+  if (!credentials.accessToken) {
     throw new MissingSoundCloudTokenError();
   }
 
   const tracks = await getSoundCloudRecentlyListened({
-    accessToken,
+    credentials,
     metadataCache: createCloudflareTrackMetadataCache(env.SOUNDCLOUD_TITLE_CACHE),
     openAiApiKey: env.OPENAI_API_KEY,
   });
@@ -34,6 +45,10 @@ export async function loadRecentlyListenedSnapshot(env: CloudflareEnv) {
     }
   } catch (error) {
     console.error('Failed to read recently listened snapshot', error);
+  }
+
+  if (usesSoundCloudOAuth(env)) {
+    return [];
   }
 
   return refreshRecentlyListened(env);

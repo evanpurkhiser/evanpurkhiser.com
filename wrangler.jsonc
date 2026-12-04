@@ -16,7 +16,18 @@
   "observability": {
     "enabled": true,
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SOUNDCLOUD_OAUTH",
+        "class_name": "SoundCloudOAuth",
+      },
+    ],
+  },
+  "migrations": [
+    {"tag": "soundcloud-oauth-v1", "new_sqlite_classes": ["SoundCloudOAuth"]},
+  ],
   "triggers": {
-    "crons": ["*/10 * * * *"],
+    "crons": ["*/10 * * * *", "0 0 * * *"],
   },
 }
