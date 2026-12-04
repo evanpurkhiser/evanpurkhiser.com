@@ -1,37 +1,64 @@
 'use client';
 
+import {Temporal} from '@js-temporal/polyfill';
 import {useQuery} from '@tanstack/react-query';
+import {motion, type Variants} from 'framer-motion';
 
 import useCurrentTime from '../../hooks/useCurrentTime';
 import {recentlyListenedQueryOptions} from '../../lib/recentlyListenedQuery';
 import type {RecentlyListenedTrack} from '../../lib/soundcloud/types';
 
 import styles from './ListeningToFact.module.css';
-import ListeningToFactInteraction from './ListeningToFactInteraction';
+import ListeningToFactInteraction, {
+  HISTORY_EXIT_STAGGER_SECONDS,
+} from './ListeningToFactInteraction';
 import {SnapshotFactIcon} from './SnapshotFact';
 import TrackMetadata from './TrackMetadata';
 
-const relativeTime = new Intl.RelativeTimeFormat('en', {numeric: 'auto', style: 'short'});
-const observedDate = new Intl.DateTimeFormat('en', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'UTC',
+const relativeTime = new Intl.RelativeTimeFormat('en', {
+  numeric: 'always',
+  style: 'long',
 });
+const primaryTimestampVariants: Variants = {
+  entering: {opacity: 0},
+  exiting: exitDelay => ({
+    opacity: 0,
+    transition: {delay: exitDelay, duration: 0.12},
+  }),
+  visible: {opacity: 1, transition: {delay: 0.25, duration: 0.12}},
+};
 
-function formatObservedTime(observedAt: number, now: number) {
-  const minutes = Math.max(0, Math.floor((now - observedAt) / 60_000));
+function formatRelativeTime(observedAt: number, now: number) {
+  const observedAtInstant = Temporal.Instant.fromEpochMilliseconds(observedAt);
+  const nowInstant = Temporal.Instant.fromEpochMilliseconds(now);
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor(observedAtInstant.until(nowInstant).total('second')),
+  );
 
-  if (minutes < 60) {
-    return relativeTime.format(-minutes, 'minute');
+  if (elapsedSeconds < 60) {
+    return relativeTime.format(-elapsedSeconds, 'second');
   }
 
-  const hours = Math.floor(minutes / 60);
+  const elapsedMinutes = Math.floor(elapsedSeconds / 60);
 
-  if (hours < 24) {
-    return relativeTime.format(-hours, 'hour');
+  if (elapsedMinutes < 60) {
+    return relativeTime.format(-elapsedMinutes, 'minute');
   }
 
-  return relativeTime.format(-Math.floor(hours / 24), 'day');
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+
+  if (elapsedHours < 24) {
+    return relativeTime.format(-elapsedHours, 'hour');
+  }
+
+  return relativeTime.format(-Math.floor(elapsedHours / 24), 'day');
+}
+
+function formatObservedAt(observedAt: number) {
+  return Temporal.Instant.fromEpochMilliseconds(observedAt)
+    .toZonedDateTimeISO('America/New_York')
+    .toLocaleString('en', {dateStyle: 'full', timeStyle: 'long'});
 }
 
 function TrackArtwork({track}: {track: RecentlyListenedTrack}) {
@@ -50,21 +77,47 @@ function TrackArtwork({track}: {track: RecentlyListenedTrack}) {
   );
 }
 
-function TrackLink({track, now}: {track: RecentlyListenedTrack; now: number}) {
+function TrackRow({
+  timestampExitDelay,
+  isPrimary = false,
+  now,
+  track,
+}: {
+  timestampExitDelay?: number;
+  isPrimary?: boolean;
+  now: number;
+  track: RecentlyListenedTrack;
+}) {
+  const observedAt = Temporal.Instant.fromEpochMilliseconds(track.observedAt);
+
   return (
-    <a className={styles.trackLink} href={track.permalink_url}>
-      <SnapshotFactIcon>
-        <TrackArtwork track={track} />
-      </SnapshotFactIcon>
-      <TrackMetadata artist={track.artist} title={track.title} />
-      <time
-        className={styles.observedAt}
-        dateTime={new Date(track.observedAt).toISOString()}
-        title={`Seen ${observedDate.format(track.observedAt)} UTC`}
-      >
-        seen {formatObservedTime(track.observedAt, now)}
-      </time>
-    </a>
+    <div className={styles.trackRow}>
+      <a className={styles.trackLink} href={track.permalink_url}>
+        <SnapshotFactIcon>
+          <TrackArtwork track={track} />
+        </SnapshotFactIcon>
+        <TrackMetadata artist={track.artist} title={track.title} />
+      </a>
+      {isPrimary ? (
+        <motion.time
+          className={styles.listenedAt}
+          custom={timestampExitDelay}
+          dateTime={observedAt.toString()}
+          title={`Seen ${formatObservedAt(track.observedAt)}`}
+          variants={primaryTimestampVariants}
+        >
+          seen {formatRelativeTime(track.observedAt, now)}
+        </motion.time>
+      ) : (
+        <time
+          className={styles.listenedAt}
+          dateTime={observedAt.toString()}
+          title={`Seen ${formatObservedAt(track.observedAt)}`}
+        >
+          seen {formatRelativeTime(track.observedAt, now)}
+        </time>
+      )}
+    </div>
   );
 }
 
@@ -79,10 +132,17 @@ export default function ListeningToFactContent({initialTime}: {initialTime: numb
 
   return (
     <ListeningToFactInteraction
-      primaryTrack={<TrackLink now={now} track={track} />}
+      primaryTrack={
+        <TrackRow
+          isPrimary
+          now={now}
+          timestampExitDelay={history.length * HISTORY_EXIT_STAGGER_SECONDS}
+          track={track}
+        />
+      }
       historyTracks={history.map(historyTrack => ({
-        content: <TrackLink now={now} track={historyTrack} />,
-        id: historyTrack.permalink_url,
+        content: <TrackRow now={now} track={historyTrack} />,
+        id: `${historyTrack.observedAt}:${historyTrack.permalink_url}`,
       }))}
     />
   );
