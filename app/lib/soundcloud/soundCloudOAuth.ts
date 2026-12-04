@@ -1,31 +1,44 @@
 import {DurableObject} from 'cloudflare:workers';
 
+import {createCloudflareTrackMetadataCache} from './cloudflareTrackMetadataCache';
 import {exchangeSoundCloudToken} from './oauth';
+import {getSoundCloudRecentlyListened} from './recentlyListened';
+import {writeRecentlyListenedSnapshot} from './recentlyListenedSnapshot';
+
+const ACCESS_TOKEN_EXPIRY_BUFFER_MILLISECONDS = 10_000;
 
 interface TokenState {
   accessToken: string;
   expiresAt: number;
   refreshToken: string;
-  scheduledTime: number;
   seedHash: string;
 }
 
 export class SoundCloudOAuth extends DurableObject<CloudflareEnv> {
-  private pendingRefresh?: Promise<TokenState>;
+  private pendingSync?: Promise<void>;
 
-  async getAccessToken(scheduledTime: number) {
-    // Concurrent deliveries share one exchange because SoundCloud refresh tokens are single-use.
-    this.pendingRefresh ??= this.refresh(scheduledTime).finally(() => {
-      this.pendingRefresh = undefined;
+  refreshListeningHistory() {
+    // Overlapping runs share one refresh and snapshot write.
+    this.pendingSync ??= this.sync().finally(() => {
+      this.pendingSync = undefined;
     });
-    const token = await this.pendingRefresh;
 
-    return token.scheduledTime === scheduledTime && token.expiresAt > Date.now()
-      ? token.accessToken
-      : null;
+    return this.pendingSync;
   }
 
-  private async refresh(scheduledTime: number): Promise<TokenState> {
+  private async sync() {
+    const accessToken = await this.getAccessToken();
+    const kv = this.env.SOUNDCLOUD_TITLE_CACHE;
+    const tracks = await getSoundCloudRecentlyListened({
+      accessToken,
+      metadataCache: createCloudflareTrackMetadataCache(kv),
+      openAiApiKey: this.env.OPENAI_API_KEY,
+    });
+
+    await writeRecentlyListenedSnapshot(kv, tracks);
+  }
+
+  private async getAccessToken() {
     const clientId = this.env.SC_OAUTH_CLIENT_ID?.trim();
     const clientSecret = this.env.SC_OAUTH_CLIENT_SECRET?.trim();
     const redirectUri = this.env.SC_OAUTH_REDIRECT_URI?.trim();
@@ -42,8 +55,11 @@ export class SoundCloudOAuth extends DurableObject<CloudflareEnv> {
     const stored = await this.ctx.storage.get<TokenState>('token');
     const current = stored?.seedHash === seedHash ? stored : undefined;
 
-    if (current && current.scheduledTime >= scheduledTime) {
-      return current;
+    if (
+      current &&
+      current.expiresAt > Date.now() + ACCESS_TOKEN_EXPIRY_BUFFER_MILLISECONDS
+    ) {
+      return current.accessToken;
     }
 
     const token = await exchangeSoundCloudToken({
@@ -57,12 +73,11 @@ export class SoundCloudOAuth extends DurableObject<CloudflareEnv> {
       accessToken: token.access_token,
       expiresAt: Date.now() + token.expires_in * 1000,
       refreshToken: token.refresh_token,
-      scheduledTime,
       seedHash,
     };
 
     await this.ctx.storage.put('token', next);
 
-    return next;
+    return next.accessToken;
   }
 }

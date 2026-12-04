@@ -35,8 +35,8 @@ if the browser cannot connect to the loopback address.
 
 Wrangler requires the OAuth bindings and the existing GitHub and OpenAI tokens.
 Later deploys inherit the Worker’s configured secrets.
-The Worker renews its OAuth token at 00:00 UTC
-and updates the public listening snapshot.
+The Worker updates the public listening snapshot every five minutes
+and renews its OAuth token near expiration.
 Each renewal saves the new single-use refresh token for the next run.
 The site serves its saved listening snapshot until the first successful refresh.
 Repeat the authorization helper if SoundCloud revokes the refresh token.
