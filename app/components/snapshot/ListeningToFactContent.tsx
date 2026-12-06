@@ -28,12 +28,12 @@ const primaryTimestampVariants: Variants = {
   visible: {opacity: 1, transition: {delay: 0.25, duration: 0.12}},
 };
 
-function formatRelativeTime(playedAt: number, now: number) {
-  const playedAtInstant = Temporal.Instant.fromEpochMilliseconds(playedAt);
+function formatRelativeTime(observedAt: number, now: number) {
+  const observedAtInstant = Temporal.Instant.fromEpochMilliseconds(observedAt);
   const nowInstant = Temporal.Instant.fromEpochMilliseconds(now);
   const elapsedSeconds = Math.max(
     0,
-    Math.floor(playedAtInstant.until(nowInstant).total('second')),
+    Math.floor(observedAtInstant.until(nowInstant).total('second')),
   );
 
   if (elapsedSeconds < 60) {
@@ -55,8 +55,8 @@ function formatRelativeTime(playedAt: number, now: number) {
   return relativeTime.format(-Math.floor(elapsedHours / 24), 'day');
 }
 
-function formatPlayedAt(playedAt: number) {
-  return Temporal.Instant.fromEpochMilliseconds(playedAt)
+function formatObservedAt(observedAt: number) {
+  return Temporal.Instant.fromEpochMilliseconds(observedAt)
     .toZonedDateTimeISO('America/New_York')
     .toLocaleString('en', {dateStyle: 'full', timeStyle: 'long'});
 }
@@ -88,7 +88,7 @@ function TrackRow({
   now: number;
   track: RecentlyListenedTrack;
 }) {
-  const playedAt = Temporal.Instant.fromEpochMilliseconds(track.played_at);
+  const observedAt = Temporal.Instant.fromEpochMilliseconds(track.observedAt);
 
   return (
     <div className={styles.trackRow}>
@@ -102,19 +102,19 @@ function TrackRow({
         <motion.time
           className={styles.listenedAt}
           custom={timestampExitDelay}
-          dateTime={playedAt.toString()}
-          title={formatPlayedAt(track.played_at)}
+          dateTime={observedAt.toString()}
+          title={`Seen ${formatObservedAt(track.observedAt)}`}
           variants={primaryTimestampVariants}
         >
-          {formatRelativeTime(track.played_at, now)}
+          {formatRelativeTime(track.observedAt, now)}
         </motion.time>
       ) : (
         <time
           className={styles.listenedAt}
-          dateTime={playedAt.toString()}
-          title={formatPlayedAt(track.played_at)}
+          dateTime={observedAt.toString()}
+          title={`Seen ${formatObservedAt(track.observedAt)}`}
         >
-          {formatRelativeTime(track.played_at, now)}
+          {formatRelativeTime(track.observedAt, now)}
         </time>
       )}
     </div>
@@ -142,7 +142,7 @@ export default function ListeningToFactContent({initialTime}: {initialTime: numb
       }
       historyTracks={history.map(historyTrack => ({
         content: <TrackRow now={now} track={historyTrack} />,
-        id: `${historyTrack.played_at}:${historyTrack.permalink_url}`,
+        id: `${historyTrack.observedAt}:${historyTrack.permalink_url}`,
       }))}
     />
   );
