@@ -12,6 +12,7 @@ const recentlyListenedTrackSchema = z.object({
   title: z.string().min(1),
   observedAt: z.number(),
 });
+
 const snapshotSchema = z.object({
   tracks: z.array(recentlyListenedTrackSchema),
   updatedAt: z.number(),
