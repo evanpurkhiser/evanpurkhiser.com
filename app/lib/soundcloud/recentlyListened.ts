@@ -18,6 +18,7 @@ const optionalString = z
   .string()
   .nullish()
   .transform(value => value || null);
+
 const publicTrackSchema = z.object({
   urn: z.string().regex(/^soundcloud:tracks:[0-9]+$/),
   sharing: z.literal('public'),
@@ -29,10 +30,12 @@ const publicTrackSchema = z.object({
   metadata_artist: optionalString,
   user: z.object({username: optionalString}).nullish(),
 });
+
 const historyTrackSchema = z.discriminatedUnion('sharing', [
   publicTrackSchema,
   z.object({sharing: z.literal('private')}),
 ]);
+
 const historyResponseSchema = z.object({
   collection: z.array(historyTrackSchema),
 });

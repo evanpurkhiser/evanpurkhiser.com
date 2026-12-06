@@ -34,9 +34,11 @@ console.error(
   `Open this URL and authorize access to your SoundCloud account:\n${authorizationUrl}`,
 );
 const terminal = createInterface({input: process.stdin, output: process.stderr});
+
 const callback = await terminal
   .question('Paste the redirected URL: ')
   .finally(() => terminal.close());
+
 const result = URL.parse(callback.trim());
 const code = result?.searchParams.get('code');
 
@@ -65,4 +67,5 @@ const credentials = {
   SC_OAUTH_REDIRECT_URI: redirectUri,
   SC_OAUTH_REFRESH_TOKEN: token.refresh_token,
 };
+
 process.stdout.write(JSON.stringify(credentials));

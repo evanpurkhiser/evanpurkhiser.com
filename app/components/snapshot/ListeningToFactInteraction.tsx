@@ -10,6 +10,7 @@ import SnapshotFact from './SnapshotFact';
 const HOVER_DELAY_SECONDS = 0.25;
 export const HISTORY_EXIT_STAGGER_SECONDS = 0.04;
 const MotionSnapshotFact = motion.create(SnapshotFact);
+
 const historyVariants: Variants = {
   entering: {height: 0},
   exiting: {
@@ -32,6 +33,7 @@ const historyVariants: Variants = {
     },
   },
 };
+
 const historyItemVariants: Variants = {
   entering: {opacity: 0, y: 0},
   exiting: {opacity: 0, y: 10, transition: {duration: 0.12}},
@@ -42,6 +44,7 @@ interface ListeningToFactInteractionProps {
   historyTracks: Array<{content: ReactNode; id: string}>;
   primaryTrack: ReactNode;
 }
+
 type HistoryState = 'entering' | 'exiting' | 'visible';
 
 export default function ListeningToFactInteraction({

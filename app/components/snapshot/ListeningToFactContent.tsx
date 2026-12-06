@@ -19,6 +19,7 @@ const relativeTime = new Intl.RelativeTimeFormat('en', {
   numeric: 'always',
   style: 'long',
 });
+
 const primaryTimestampVariants: Variants = {
   entering: {opacity: 0},
   exiting: exitDelay => ({
