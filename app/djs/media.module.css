@@ -1,20 +1,6 @@
 .heading {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  composes: heading from '../components/SectionHeading.module.css';
   margin-block-end: 0.625rem;
-  color: var(--color-text-soft);
-  font:
-    500 0.875rem var(--font-dm-mono),
-    monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-
-  &::after {
-    flex: 1;
-    border-block-start: 1px solid var(--color-border);
-    content: '';
-  }
 }
 
 .list,
