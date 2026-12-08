@@ -11,6 +11,7 @@ function logoUrl(file: string) {
 interface LogoAsset {
   file: string;
   whiteFile?: string;
+  darkPreview?: boolean;
 }
 
 function logoVersions({
@@ -25,12 +26,12 @@ function logoVersions({
     : [{file}];
 }
 
-function LogoArtwork({logo, className}: {logo: LogoAsset; className?: string}) {
+function LogoArtwork({logo}: {logo: LogoAsset}) {
   return logoVersions(logo).map(({file, theme}) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       key={file}
-      className={className}
+      data-dark-preview={logo.darkPreview}
       data-logo-theme={theme}
       src={logoUrl(file)}
       alt=""
@@ -68,7 +69,8 @@ export default function ArtistPressKit({artist}: {artist: Artist}) {
 
   return (
     <section id={artist.id} className={styles.artist} aria-labelledby={titleId}>
-      <LogoArtwork logo={artist.logos[0]} className={styles.artistMark} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={styles.artistMark} src={logoUrl(artist.hero)} alt="" />
       <header className={styles.bio}>
         <p className={styles.genre}>{artist.genre}</p>
         <h2 id={titleId}>{artist.name}</h2>

@@ -5,15 +5,11 @@ export const artists = [
     genre: 'Uplifting trance',
     description:
       'Long builds, big riffs, and the kind of melodies that give you goosebumps.',
+    hero: 'purkhiser-wordmark',
     logoBackground: 'Pulse Red',
     logos: [
-      {
-        file: 'purkhiser-wordmark-black',
-        whiteFile: 'purkhiser-wordmark-white',
-        name: 'Wordmark',
-      },
+      {file: 'purkhiser-wordmark-white', name: 'White wordmark', darkPreview: true},
       {file: 'purkhiser-stacked', name: 'Stacked logo'},
-      {file: 'purkhiser-wordmark', name: 'Wordmark on red'},
     ],
     colors: [
       {name: 'Pulse Red', hex: '#FF3D3D'},
@@ -46,6 +42,7 @@ export const artists = [
     genre: 'Happy Hardcore / UK Hardcore',
     description:
       'Happy hardcore with big melodies, fast kicks, and a ton of energy behind the decks. My sets sometimes start in hard trance and build into hardcore.',
+    hero: 'cheezy-p-horizontal',
     logoBackground: 'Cheezy Yellow',
     logos: [
       {file: 'cheezy-p-horizontal', name: 'Horizontal logo'},
@@ -79,6 +76,6 @@ export const artists = [
       },
     ],
   },
-] as const;
+];
 
 export type Artist = (typeof artists)[number];
