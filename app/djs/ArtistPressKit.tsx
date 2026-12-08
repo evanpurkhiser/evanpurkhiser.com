@@ -11,7 +11,6 @@ function logoUrl(file: string) {
 interface LogoAsset {
   file: string;
   whiteFile?: string;
-  darkPreview?: boolean;
 }
 
 function logoVersions({
@@ -29,13 +28,7 @@ function logoVersions({
 function LogoArtwork({logo}: {logo: LogoAsset}) {
   return logoVersions(logo).map(({file, theme}) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={file}
-      data-dark-preview={logo.darkPreview}
-      data-logo-theme={theme}
-      src={logoUrl(file)}
-      alt=""
-    />
+    <img key={file} data-logo-theme={theme} src={logoUrl(file)} alt="" />
   ));
 }
 

@@ -8,7 +8,11 @@ export const artists = [
     hero: 'purkhiser-wordmark',
     logoBackground: 'Pulse Red',
     logos: [
-      {file: 'purkhiser-wordmark-white', name: 'White wordmark', darkPreview: true},
+      {
+        file: 'purkhiser-wordmark-black',
+        whiteFile: 'purkhiser-wordmark-white',
+        name: 'Wordmark',
+      },
       {file: 'purkhiser-stacked', name: 'Stacked logo'},
     ],
     colors: [
