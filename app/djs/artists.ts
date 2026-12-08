@@ -8,12 +8,17 @@ export const artists = [
     hero: 'purkhiser-wordmark',
     logoBackground: 'Pulse Red',
     logos: [
-      {file: 'purkhiser-wordmark', name: 'Wordmark'},
+      {
+        file: 'purkhiser-wordmark-black',
+        whiteFile: 'purkhiser-wordmark-white',
+        name: 'Wordmark',
+      },
       {file: 'purkhiser-stacked', name: 'Stacked logo'},
     ],
     colors: [
       {name: 'Pulse Red', hex: '#FF3D3D'},
       {name: 'Midnight Black', hex: '#161616'},
+      {name: 'Emotional White', hex: '#FFFFFF'},
     ],
     usage:
       'Use the wordmark when you have room for the full name and the stacked logo in square placements.',
@@ -46,8 +51,8 @@ export const artists = [
     logos: [
       {file: 'cheezy-p-horizontal', name: 'Horizontal logo'},
       {file: 'cheezy-p-square', name: 'Square logo'},
-      {file: 'cheezy-p-wordmark', name: 'Wordmark'},
-      {file: 'cheezy-p-wheel', name: 'Cheese wheel'},
+      {file: 'cheezy-p-wordmark', whiteFile: 'cheezy-p-wordmark-white', name: 'Wordmark'},
+      {file: 'cheezy-p-wheel', whiteFile: 'cheezy-p-wheel-white', name: 'Cheese wheel'},
     ],
     colors: [
       {name: 'Cheezy Yellow', hex: '#FFED4F'},

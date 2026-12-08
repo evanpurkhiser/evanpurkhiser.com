@@ -1,5 +1,6 @@
 .artist {
   --card-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  --dark-logo-display: none;
 
   display: grid;
   gap: 1.25rem;
@@ -7,6 +8,29 @@
 
   & + & {
     margin-block-start: calc(2.75rem - var(--section-gap));
+  }
+  [data-logo-theme='light'] {
+    display: var(--light-logo-display, var(--logo-display, block));
+  }
+
+  [data-logo-theme='dark'] {
+    display: var(--dark-logo-display, var(--logo-display, block));
+  }
+
+  a[data-logo-theme] {
+    --logo-display: inline-flex;
+  }
+}
+
+:global(:root[data-theme='dark']) .artist {
+  --light-logo-display: none;
+  --dark-logo-display: initial;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .artist {
+    --light-logo-display: none;
+    --dark-logo-display: initial;
   }
 }
 
@@ -104,7 +128,7 @@
     block-size: clamp(5.5rem, 15cqi, 7.5rem);
     padding: 0.75rem;
     border-block-end: 1px solid var(--color-border);
-    background: #f7f7f8;
+    background: var(--color-surface);
     object-fit: contain;
   }
 
