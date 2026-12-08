@@ -1,0 +1,72 @@
+.color {
+  position: relative;
+  display: grid;
+  grid-template:
+    'swatch name copy'
+    'swatch hex copy'
+    / 1.875rem minmax(0, 1fr) auto;
+  column-gap: 0.625rem;
+  align-items: center;
+  min-block-size: 3.25rem;
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+
+  &:not(:last-child) {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  &::before {
+    grid-area: swatch;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--swatch);
+    content: '';
+  }
+
+  code {
+    grid-area: hex;
+    align-self: start;
+    color: var(--color-text-soft);
+    font-family: var(--font-dm-mono), monospace;
+  }
+
+  button {
+    grid-area: copy;
+    display: inline-grid;
+    inline-size: 2rem;
+    block-size: 2rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface);
+    }
+
+    @media (pointer: coarse) {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+  }
+}
+
+.name {
+  grid-area: name;
+  align-self: end;
+}
+
+.status {
+  grid-column: 2 / -1;
+  margin-block-start: 0.375rem;
+
+  &:empty {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
