@@ -22,8 +22,21 @@
   color: var(--color-text);
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-canvas: #000;
+  --color-surface: #111214;
+  --color-surface-raised: #090a0c;
+  --color-border: #35373d;
+  --color-mark: #fff;
+  --color-text: #f1f1f3;
+  --color-text-soft: #c2c4ca;
+  --color-text-muted: #8f939d;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
 
     --color-canvas: #000;

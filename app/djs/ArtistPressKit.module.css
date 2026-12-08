@@ -9,7 +9,6 @@
   & + & {
     margin-block-start: calc(2.75rem - var(--section-gap));
   }
-
   [data-logo-theme='light'] {
     display: var(--light-logo-display, var(--logo-display, block));
   }
@@ -23,8 +22,13 @@
   }
 }
 
+:global(:root[data-theme='dark']) .artist {
+  --light-logo-display: none;
+  --dark-logo-display: initial;
+}
+
 @media (prefers-color-scheme: dark) {
-  .artist {
+  :global(:root:not([data-theme])) .artist {
     --light-logo-display: none;
     --dark-logo-display: initial;
   }

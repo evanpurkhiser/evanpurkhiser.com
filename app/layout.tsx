@@ -5,6 +5,7 @@ import {DM_Mono, Inter} from 'next/font/google';
 import localFont from 'next/font/local';
 
 import QueryProvider from './components/QueryProvider';
+import ThemeProvider from './components/ThemeProvider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -40,9 +41,12 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <html
       lang="en"
       className={`${inter.variable} ${dmMono.variable} ${syncopate.variable}`}
+      suppressHydrationWarning
     >
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
