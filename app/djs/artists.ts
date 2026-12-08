@@ -17,11 +17,23 @@ export const artists = [
     ],
     usage:
       'Use the wordmark when you have room for the full name and the stacked logo in square placements.',
-    mix: {
-      name: '2022 Uplifting Trance',
-      href: 'https://soundcloud.com/evanpurkhiser/purkhiser-2022-promo',
-      platform: 'SoundCloud',
-    },
+    mixes: [
+      {
+        name: '2022 Uplifting Trance',
+        href: 'https://soundcloud.com/evanpurkhiser/purkhiser-2022-promo',
+        platform: 'SoundCloud',
+      },
+      {
+        name: '2020 Uplifting Trance',
+        href: 'https://soundcloud.com/evanpurkhiser/purkhiser-promo-2020',
+        platform: 'SoundCloud',
+      },
+      {
+        name: 'Black Hole Recordings Tribute',
+        href: 'https://soundcloud.com/evanpurkhiser/purkhiser-black-hole-recordings-tribute',
+        platform: 'SoundCloud',
+      },
+    ],
   },
   {
     id: 'cheezy-p',
@@ -45,11 +57,23 @@ export const artists = [
     ],
     usage:
       'Use the horizontal or square logo for promotion. The cheese wheel can stand on its own on merch and stickers.',
-    mix: {
-      name: 'Hydration Station 4',
-      href: 'https://www.youtube.com/watch?v=Thy_htLyqck',
-      platform: 'YouTube',
-    },
+    mixes: [
+      {
+        name: 'Hydration Station 4',
+        href: 'https://www.youtube.com/watch?v=Thy_htLyqck',
+        platform: 'YouTube',
+      },
+      {
+        name: 'A State of Rave 008 (Guest Mix)',
+        href: 'https://soundcloud.com/evanpurkhiser/a-state-of-rave-008-cheezyp-guestmix',
+        platform: 'SoundCloud',
+      },
+      {
+        name: 'High Impact Cheese',
+        href: 'https://soundcloud.com/evanpurkhiser/high-impact-cheese',
+        platform: 'SoundCloud',
+      },
+    ],
   },
 ];
 

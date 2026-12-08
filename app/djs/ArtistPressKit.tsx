@@ -44,10 +44,16 @@ export default function ArtistPressKit({artist}: {artist: Artist}) {
         <p className={styles.genre}>{artist.genre}</p>
         <h2 id={titleId}>{artist.name}</h2>
         <p className={styles.description}>{artist.description}</p>
-        <a className={styles.mix} href={artist.mix.href}>
-          <span>{artist.mix.name}</span>
-          <span>{artist.mix.platform}</span>
-        </a>
+        <ul className={`${media.list} ${styles.mixes}`} aria-label="Mixes">
+          {artist.mixes.map(({name, href, platform}) => (
+            <li key={href}>
+              <a className={styles.mix} href={href}>
+                <span>{name}</span>
+                <span>{platform}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </header>
 
       <section className={styles.logos} aria-labelledby={`${titleId} ${artist.id}-logos`}>
