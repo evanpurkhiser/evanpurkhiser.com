@@ -25,7 +25,7 @@ function LogoGuidelines({background}: {background: string}) {
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="m18 6-12 12M6 6l12 12" />
           </svg>
-          Don’t
+          Do not
         </dt>
         <dd>Recolor the logo with {background} or any other accent color.</dd>
       </div>
