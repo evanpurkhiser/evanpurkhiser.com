@@ -64,7 +64,7 @@ export const artists = [
         platform: 'YouTube',
       },
       {
-        name: 'A State of Rave 008 (Guest Mix)',
+        name: 'A State of Rave 008',
         href: 'https://soundcloud.com/evanpurkhiser/a-state-of-rave-008-cheezyp-guestmix',
         platform: 'SoundCloud',
       },
