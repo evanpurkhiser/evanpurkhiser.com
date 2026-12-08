@@ -8,6 +8,36 @@ function logoUrl(file: string) {
   return `/dj-assets/${file}.svg`;
 }
 
+interface LogoAsset {
+  file: string;
+  whiteFile?: string;
+}
+
+function logoVersions({
+  file,
+  whiteFile,
+}: LogoAsset): Array<{file: string; theme?: 'light' | 'dark'}> {
+  return whiteFile
+    ? [
+        {file, theme: 'light'},
+        {file: whiteFile, theme: 'dark'},
+      ]
+    : [{file}];
+}
+
+function LogoArtwork({logo, className}: {logo: LogoAsset; className?: string}) {
+  return logoVersions(logo).map(({file, theme}) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={file}
+      className={className}
+      data-logo-theme={theme}
+      src={logoUrl(file)}
+      alt=""
+    />
+  ));
+}
+
 function LogoGuidelines({background}: {background: string}) {
   return (
     <dl className={styles.logoGuidelines}>
@@ -38,8 +68,7 @@ export default function ArtistPressKit({artist}: {artist: Artist}) {
 
   return (
     <section id={artist.id} className={styles.artist} aria-labelledby={titleId}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.artistMark} src={logoUrl(artist.hero)} alt="" />
+      <LogoArtwork logo={artist.logos[0]} className={styles.artistMark} />
       <header className={styles.bio}>
         <p className={styles.genre}>{artist.genre}</p>
         <h2 id={titleId}>{artist.name}</h2>
@@ -63,18 +92,21 @@ export default function ArtistPressKit({artist}: {artist: Artist}) {
         <ul className={`${styles.logoGrid} ${media.cards}`}>
           {artist.logos.map(logo => (
             <li key={logo.file}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logoUrl(logo.file)} alt="" />
+              <LogoArtwork logo={logo} />
               <span>{logo.name}</span>
-              <a
-                className={media.download}
-                href={logoUrl(logo.file)}
-                download
-                aria-label={`Download ${artist.name} ${logo.name.toLowerCase()} as SVG`}
-              >
-                <DownloadIcon />
-                SVG
-              </a>
+              {logoVersions(logo).map(({file, theme}) => (
+                <a
+                  key={file}
+                  className={media.download}
+                  data-logo-theme={theme}
+                  href={logoUrl(file)}
+                  download
+                  aria-label={`Download ${artist.name} ${logo.name.toLowerCase()} as SVG`}
+                >
+                  <DownloadIcon />
+                  SVG
+                </a>
+              ))}
             </li>
           ))}
         </ul>
