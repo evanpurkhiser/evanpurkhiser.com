@@ -31,18 +31,26 @@
   button {
     grid-area: copy;
     display: inline-grid;
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    inline-size: 2rem;
+    block-size: 2rem;
     place-items: center;
-    border: 1px solid var(--color-border);
+    padding: 0;
+    border: 0;
     border-radius: 7px;
-    background: var(--color-surface);
+    background: transparent;
     color: inherit;
     font: inherit;
     cursor: pointer;
 
-    &:hover {
-      border-color: var(--color-text-soft);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-surface);
+      }
+    }
+
+    @media (pointer: coarse) {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
     }
   }
 }
