@@ -42,10 +42,8 @@
     font: inherit;
     cursor: pointer;
 
-    @media (hover: hover) {
-      &:hover {
-        background: var(--color-surface);
-      }
+    &:hover {
+      background: var(--color-surface);
     }
 
     @media (pointer: coarse) {
