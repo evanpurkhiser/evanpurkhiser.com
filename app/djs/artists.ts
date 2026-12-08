@@ -12,7 +12,7 @@ export const artists = [
       {file: 'purkhiser-stacked', name: 'Stacked logo'},
     ],
     colors: [
-      {name: 'Pulse Red', hex: '#FF6078'},
+      {name: 'Pulse Red', hex: '#FF3D3D'},
       {name: 'Midnight Black', hex: '#161616'},
     ],
     usage:
