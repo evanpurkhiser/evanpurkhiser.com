@@ -1,11 +1,9 @@
 import 'server-only';
 
-import {getCloudflareContext} from '@opennextjs/cloudflare';
+import {env} from 'cloudflare:workers';
 
 import {readRecentlyListenedSnapshot} from './soundcloud/recentlyListenedSnapshot';
 
-export async function loadRecentlyListened() {
-  const {env} = await getCloudflareContext({async: true});
-
+export function loadRecentlyListened() {
   return readRecentlyListenedSnapshot(env.SOUNDCLOUD_TITLE_CACHE);
 }

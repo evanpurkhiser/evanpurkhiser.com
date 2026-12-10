@@ -17,7 +17,7 @@ function cacheKey(track: SoundCloudTrackMetadata) {
 }
 
 export function createCloudflareTrackMetadataCache(
-  kv: CloudflareEnv['SOUNDCLOUD_TITLE_CACHE'],
+  kv: Env['SOUNDCLOUD_TITLE_CACHE'],
 ): SoundCloudTrackMetadataCache {
   return {
     async read(track) {
