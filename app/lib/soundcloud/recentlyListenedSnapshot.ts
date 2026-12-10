@@ -19,7 +19,7 @@ const snapshotSchema = z.object({
 });
 
 export async function readRecentlyListenedSnapshot(
-  kv: CloudflareEnv['SOUNDCLOUD_TITLE_CACHE'],
+  kv: Env['SOUNDCLOUD_TITLE_CACHE'],
 ): Promise<RecentlyListenedTrack[]> {
   const snapshot = snapshotSchema.safeParse(await kv.get(SNAPSHOT_KEY, 'json'));
 
@@ -27,7 +27,7 @@ export async function readRecentlyListenedSnapshot(
 }
 
 export async function writeRecentlyListenedSnapshot(
-  kv: CloudflareEnv['SOUNDCLOUD_TITLE_CACHE'],
+  kv: Env['SOUNDCLOUD_TITLE_CACHE'],
   tracks: SoundCloudTrack[],
 ) {
   const updatedAt = Date.now();

@@ -1,4 +1,4 @@
-import {getCloudflareContext} from '@opennextjs/cloudflare';
+import {env} from 'cloudflare:workers';
 
 import {cachedJsonResponse} from '../../lib/serverCache';
 
@@ -44,20 +44,8 @@ interface GitHubResponse {
 class GitHubApiError extends Error {}
 class MissingGitHubTokenError extends Error {}
 
-async function getGitHubToken() {
-  const processToken = process.env.GITHUB_TOKEN?.trim();
-
-  if (processToken) {
-    return processToken;
-  }
-
-  try {
-    const {env} = await getCloudflareContext({async: true});
-    const {GITHUB_TOKEN: token} = env as CloudflareEnv & {GITHUB_TOKEN?: string};
-    return token?.trim() ?? null;
-  } catch {
-    return null;
-  }
+function getGitHubToken() {
+  return process.env.GITHUB_TOKEN?.trim() || env.GITHUB_TOKEN?.trim() || null;
 }
 
 async function fetchContributions(token: string) {
@@ -109,11 +97,11 @@ async function fetchContributions(token: string) {
 
 export async function GET(request: Request) {
   try {
-    return await cachedJsonResponse(request, async () => {
-      const token = await getGitHubToken();
+    return await cachedJsonResponse(request, () => {
+      const token = getGitHubToken();
 
       if (!token) {
-        throw new MissingGitHubTokenError();
+        return Promise.reject(new MissingGitHubTokenError());
       }
 
       return fetchContributions(token);

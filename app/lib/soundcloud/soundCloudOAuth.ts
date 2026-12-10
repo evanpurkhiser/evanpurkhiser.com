@@ -14,7 +14,7 @@ interface TokenState {
   seedHash: string;
 }
 
-export class SoundCloudOAuth extends DurableObject<CloudflareEnv> {
+export class SoundCloudOAuth extends DurableObject<Env> {
   private pendingSync?: Promise<void>;
 
   refreshListeningHistory() {
