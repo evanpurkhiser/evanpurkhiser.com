@@ -1,6 +1,5 @@
 'use client';
 
-import {Temporal} from '@js-temporal/polyfill';
 import {useQuery} from '@tanstack/react-query';
 import {motion, type Variants} from 'framer-motion';
 
@@ -20,6 +19,12 @@ const relativeTime = new Intl.RelativeTimeFormat('en', {
   style: 'long',
 });
 
+const newYorkDateTime = new Intl.DateTimeFormat('en', {
+  dateStyle: 'full',
+  timeStyle: 'long',
+  timeZone: 'America/New_York',
+});
+
 const primaryTimestampVariants: Variants = {
   entering: {opacity: 0},
   exiting: exitDelay => ({
@@ -30,12 +35,7 @@ const primaryTimestampVariants: Variants = {
 };
 
 function formatRelativeTime(observedAt: number, now: number) {
-  const observedAtInstant = Temporal.Instant.fromEpochMilliseconds(observedAt);
-  const nowInstant = Temporal.Instant.fromEpochMilliseconds(now);
-  const elapsedSeconds = Math.max(
-    0,
-    Math.floor(observedAtInstant.until(nowInstant).total('second')),
-  );
+  const elapsedSeconds = Math.max(0, Math.floor((now - observedAt) / 1000));
 
   if (elapsedSeconds < 60) {
     return relativeTime.format(-elapsedSeconds, 'second');
@@ -57,9 +57,7 @@ function formatRelativeTime(observedAt: number, now: number) {
 }
 
 function formatObservedAt(observedAt: number) {
-  return Temporal.Instant.fromEpochMilliseconds(observedAt)
-    .toZonedDateTimeISO('America/New_York')
-    .toLocaleString('en', {dateStyle: 'full', timeStyle: 'long'});
+  return newYorkDateTime.format(observedAt);
 }
 
 function TrackArtwork({track}: {track: RecentlyListenedTrack}) {
@@ -89,7 +87,7 @@ function TrackRow({
   now: number;
   track: RecentlyListenedTrack;
 }) {
-  const observedAt = Temporal.Instant.fromEpochMilliseconds(track.observedAt);
+  const observedAt = new Date(track.observedAt).toISOString();
 
   return (
     <div className={styles.trackRow}>
@@ -103,7 +101,7 @@ function TrackRow({
         <motion.time
           className={styles.listenedAt}
           custom={timestampExitDelay}
-          dateTime={observedAt.toString()}
+          dateTime={observedAt}
           title={`Seen ${formatObservedAt(track.observedAt)}`}
           variants={primaryTimestampVariants}
         >
@@ -112,7 +110,7 @@ function TrackRow({
       ) : (
         <time
           className={styles.listenedAt}
-          dateTime={observedAt.toString()}
+          dateTime={observedAt}
           title={`Seen ${formatObservedAt(track.observedAt)}`}
         >
           {formatRelativeTime(track.observedAt, now)}
