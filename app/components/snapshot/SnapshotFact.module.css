@@ -20,7 +20,7 @@
 .value {
   display: grid;
   grid-column: 2 / -1;
-  grid-template-columns: subgrid;
+  grid-template-columns: var(--snapshot-value-columns, subgrid);
   min-inline-size: 0;
   align-items: center;
   white-space: nowrap;
