@@ -1,7 +1,5 @@
 .value {
-  grid-template-columns:
-    var(--snapshot-fact-size) minmax(0, 1fr)
-    max-content;
+  --snapshot-value-columns: var(--snapshot-fact-size) minmax(0, 1fr) max-content;
   inline-size: fit-content;
   max-inline-size: 100%;
   justify-self: start;
